@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="mail_notification_view_list" model="ir.ui.view">
+            <field name="name">mail.notification.list.user_notifications</field>
+            <field name="model">mail.notification</field>
+            <field name="arch" type="xml">
+                <list string="Notifications" create="0" edit="0" delete="0" default_order="message_date desc">
+                    <field name="message_date"/>
+                    <field name="message_subject"/>
+                    <field name="message_email_from"/>
+                    <field name="message_preview"/>
+                    <field name="res_partner_id"/>
+                    <button name="action_open_document" type="object"
+                            string="Open Document" icon="fa-external-link"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="mail_notification_view_kanban" model="ir.ui.view">
+            <field name="name">mail.notification.kanban.user_notifications</field>
+            <field name="model">mail.notification</field>
+            <field name="arch" type="xml">
+                <kanban default_order="message_date desc" class="o_kanban_mobile">
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_user_notif_card px-2 py-1">
+                                <div class="d-flex align-items-center">
+                                    <a role="button" class="o_user_notif_toggle text-muted me-2 flex-shrink-0"
+                                       data-bs-toggle="collapse"
+                                       t-attf-href="#user_notif_body_#{record.id.raw_value}"
+                                       t-attf-data-bs-target="#user_notif_body_#{record.id.raw_value}"
+                                       title="Show/hide message">
+                                        <i class="fa fa-chevron-right"/>
+                                    </a>
+                                    <field name="message_subject" class="fw-bold text-truncate flex-grow-1"/>
+                                    <small class="text-muted text-nowrap ms-2">
+                                        <field name="message_date"/>
+                                    </small>
+                                    <button name="action_open_document" type="object"
+                                            title="Open Document" icon="fa-external-link"
+                                            class="btn btn-link btn-sm text-muted ms-1 p-0"/>
+                                </div>
+                                <div class="text-muted small text-truncate ps-4">
+                                    <i class="fa fa-envelope-o me-1" title="From"/><field name="message_email_from"/>
+                                    <span class="mx-1">&#8594;</span>
+                                    <i class="fa fa-user-o me-1" title="To"/><field name="res_partner_id"/>
+                                </div>
+                                <div t-attf-id="user_notif_body_#{record.id.raw_value}" class="collapse ps-4 mt-1">
+                                    <field name="message_body" widget="html" class="o_user_notif_body small"/>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <record id="mail_notification_view_search" model="ir.ui.view">
+            <field name="name">mail.notification.search.user_notifications</field>
+            <field name="model">mail.notification</field>
+            <field name="arch" type="xml">
+                <search string="Notifications">
+                    <field name="message_subject"/>
+                    <field name="message_email_from"/>
+                    <field name="res_partner_id"/>
+                    <filter name="my_notifications" string="My Notifications"
+                            domain="[('res_partner_id.user_ids', 'in', [uid])]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="mail_notification_action" model="ir.actions.act_window">
+            <field name="name">My Notifications</field>
+            <field name="res_model">mail.notification</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="view_id" ref="mail_notification_view_list"/>
+            <field name="search_view_id" ref="mail_notification_view_search"/>
+            <field name="context">{'search_default_my_notifications': 1}</field>
+        </record>
+    </data>
+</odoo>

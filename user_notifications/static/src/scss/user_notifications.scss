@@ -1,0 +1,29 @@
+// "My Notifications" kanban card: chevron rotates via Bootstrap's own
+// .collapsed class (added/removed automatically on the toggle control),
+// no extra JS needed.
+.o_user_notif_card {
+    .o_user_notif_toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        margin: -0.5rem 0 -0.5rem -0.5rem;
+        border-radius: 50%;
+
+        i {
+            transition: transform 0.15s ease-in-out;
+        }
+        &:not(.collapsed) i {
+            transform: rotate(90deg);
+        }
+        &:hover {
+            color: var(--bs-primary) !important;
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+    }
+    .o_user_notif_body {
+        border-left: 2px solid var(--bs-primary);
+        padding-left: 0.5em;
+    }
+}

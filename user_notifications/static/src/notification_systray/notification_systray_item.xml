@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="user_notifications.NotificationSystrayItem">
+        <button class="btn btn-link nav-link o_user_notifications_systray d-flex align-items-center px-2 text-white"
+                type="button" t-on-click="onClick" title="My Notifications">
+            <i class="fa fa-bell fa-fw"/>
+        </button>
+    </t>
+</templates>
