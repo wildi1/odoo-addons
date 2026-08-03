@@ -6,13 +6,13 @@
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
             <field name="allocated_hours" position="attributes">
-                <attribute name="invisible">0</attribute>
+                <attribute name="invisible">not hours_forecast_enabled</attribute>
                 <attribute name="string">Planned Hours</attribute>
                 <attribute name="widget">float_time</attribute>
             </field>
             <field name="allocated_hours" position="after">
-                <label for="done_hours" string="Done Hours"/>
-                <div>
+                <label for="done_hours" string="Done Hours" invisible="not hours_forecast_enabled"/>
+                <div invisible="not hours_forecast_enabled">
                     <field name="done_hours" nolabel="1" invisible="not allocated_hours" widget="progressbar"
                         options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
                     <field name="done_hours" nolabel="1" invisible="allocated_hours" widget="float_time" readonly="1"/>
@@ -22,14 +22,14 @@
                 </div>
                 <field name="total_planned_hours" invisible="1"/>
                 <field name="total_done_hours" string="Incl. Sub-tasks" widget="progressbar"
-                    invisible="not child_ids or not total_planned_hours"
+                    invisible="not hours_forecast_enabled or not child_ids or not total_planned_hours"
                     options="{'max_value': 'total_planned_hours', 'overflow_class': 'bg-danger'}"/>
                 <field name="total_done_hours" string="Incl. Sub-tasks" widget="float_time" readonly="1"
-                    invisible="not child_ids or total_planned_hours"/>
+                    invisible="not hours_forecast_enabled or not child_ids or total_planned_hours"/>
             </field>
             <div id="date_deadline_and_recurring_task" position="after">
-                <label for="predicted_start_date" string="Predicted Dates" invisible="not project_id"/>
-                <div class="o_row" invisible="not project_id">
+                <label for="predicted_start_date" string="Predicted Dates" invisible="not predicted_start_date"/>
+                <div class="o_row" invisible="not predicted_start_date">
                     <field name="predicted_start_date" nolabel="1" readonly="1" class="oe_inline"/>
                     <i class="fa fa-long-arrow-right text-muted mx-2" title="to"/>
                     <field name="predicted_end_date" nolabel="1" readonly="1" class="oe_inline"
@@ -37,7 +37,7 @@
                 </div>
             </div>
             <page name="description_page" position="after">
-                <page name="done_hours_page" string="Done Hours">
+                <page name="done_hours_page" string="Done Hours" invisible="not hours_forecast_enabled">
                     <field name="done_hours_line_ids">
                         <list editable="bottom">
                             <field name="date"/>
@@ -57,7 +57,8 @@
         <field name="arch" type="xml">
             <field name="task_properties" position="before">
                 <field name="allocated_hours" invisible="1"/>
-                <div class="d-flex align-items-center">
+                <field name="hours_forecast_enabled" invisible="1"/>
+                <div class="d-flex align-items-center" invisible="not hours_forecast_enabled">
                     <field name="done_hours" invisible="not allocated_hours" widget="progressbar" class="flex-grow-1"
                         options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
                     <span t-if="record.predicted_end_date.raw_value" invisible="state in ['1_done', '1_canceled']"
@@ -76,11 +77,12 @@
         <field name="inherit_id" ref="project.project_task_view_tree_main_base"/>
         <field name="arch" type="xml">
             <field name="date_deadline" position="after">
-                <field name="predicted_end_date" optional="show"
+                <field name="hours_forecast_enabled" column_invisible="1"/>
+                <field name="predicted_end_date" optional="show" invisible="not hours_forecast_enabled"
                     decoration-danger="predicted_end_date and date_deadline and predicted_end_date > date_deadline"/>
                 <field name="allocated_hours" column_invisible="1"/>
                 <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
-                    invisible="not allocated_hours"
+                    invisible="not hours_forecast_enabled or not allocated_hours"
                     options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
             </field>
         </field>

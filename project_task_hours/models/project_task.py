@@ -14,6 +14,11 @@ class ProjectTask(models.Model):
     # so write() below forces it explicitly.
     _QUEUE_ORDER_FIELDS = frozenset({'stage_id', 'priority', 'sequence', 'date_deadline', 'project_id'})
 
+    hours_forecast_enabled = fields.Boolean(
+        related='project_id.hours_forecast_enabled', string='Enable Hours Forecast',
+        help="Used to hide this module's fields and buttons on tasks whose project has "
+             "hours forecasting turned off.")
+
     done_hours_line_ids = fields.One2many(
         'project.task.hours.line', 'task_id', string='Done Hours Entries')
     done_hours = fields.Float(compute='_compute_done_hours', store=True, string='Done Hours')
@@ -86,6 +91,7 @@ class ProjectTask(models.Model):
             task.total_remaining_hours = max(task.total_planned_hours - task.total_done_hours, 0.0)
 
     @api.depends(
+        'project_id.hours_forecast_enabled',
         'project_id.weekly_hours_capacity',
         'project_id.task_ids.stage_id.sequence',
         'project_id.task_ids.stage_id.include_in_hours_forecast',
@@ -105,6 +111,11 @@ class ProjectTask(models.Model):
         today = fields.Date.context_today(self)
         for project in self.mapped('project_id'):
             all_tasks = project.task_ids
+            if not project.hours_forecast_enabled:
+                all_tasks.predicted_start_date_own = False
+                all_tasks.predicted_end_date_own = False
+                continue
+
             excluded_tasks = all_tasks.filtered(lambda t: t.stage_id and not t.stage_id.include_in_hours_forecast)
             excluded_tasks.predicted_start_date_own = False
             excluded_tasks.predicted_end_date_own = False

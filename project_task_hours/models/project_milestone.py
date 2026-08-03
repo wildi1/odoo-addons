@@ -4,6 +4,11 @@ from odoo import api, fields, models
 class ProjectMilestone(models.Model):
     _inherit = 'project.milestone'
 
+    hours_forecast_enabled = fields.Boolean(
+        related='project_id.hours_forecast_enabled', string='Enable Hours Forecast',
+        help="Used to hide this module's fields on milestones whose project has "
+             "hours forecasting turned off.")
+
     predicted_end_date = fields.Date(
         compute='_compute_predicted_end_date', store=True, string='Predicted End Date',
         help="Estimated date by which every task assigned to this milestone will be "

@@ -6,9 +6,9 @@
         <field name="inherit_id" ref="project.project_milestone_view_form"/>
         <field name="arch" type="xml">
             <field name="deadline" position="after">
-                <field name="predicted_end_date" readonly="1"/>
-                <label for="done_hours" string="Done Hours"/>
-                <div>
+                <field name="predicted_end_date" readonly="1" invisible="not predicted_end_date"/>
+                <label for="done_hours" string="Done Hours" invisible="not hours_forecast_enabled"/>
+                <div invisible="not hours_forecast_enabled">
                     <field name="done_hours" nolabel="1" invisible="not planned_hours" widget="progressbar"
                         options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
                     <field name="done_hours" nolabel="1" invisible="planned_hours" widget="float_time" readonly="1"/>
@@ -23,11 +23,12 @@
         <field name="inherit_id" ref="project.project_milestone_view_tree"/>
         <field name="arch" type="xml">
             <field name="deadline" position="after">
-                <field name="predicted_end_date" optional="show"
+                <field name="hours_forecast_enabled" column_invisible="1"/>
+                <field name="predicted_end_date" optional="show" invisible="not hours_forecast_enabled"
                     decoration-danger="predicted_end_date and deadline and predicted_end_date > deadline"/>
                 <field name="planned_hours" column_invisible="1"/>
                 <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
-                    invisible="not planned_hours"
+                    invisible="not hours_forecast_enabled or not planned_hours"
                     options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
             </field>
         </field>
@@ -40,9 +41,10 @@
         <field name="arch" type="xml">
             <field name="is_deadline_exceeded" position="after">
                 <field name="planned_hours"/>
+                <field name="hours_forecast_enabled" invisible="1"/>
             </field>
             <t t-name="card" position="inside">
-                <div t-if="record.planned_hours.raw_value" class="d-flex align-items-center gap-2 mt-1">
+                <div t-if="record.hours_forecast_enabled.raw_value and record.planned_hours.raw_value" class="d-flex align-items-center gap-2 mt-1">
                     <field name="done_hours" widget="progressbar" class="flex-grow-1"
                         options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
                     <span t-if="record.predicted_end_date.raw_value" class="text-muted text-nowrap"

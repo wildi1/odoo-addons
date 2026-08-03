@@ -4,6 +4,13 @@ from odoo import api, fields, models
 class ProjectProject(models.Model):
     _inherit = 'project.project'
 
+    hours_forecast_enabled = fields.Boolean(
+        string='Enable Hours Forecast', default=True,
+        help="Whether predicted start/end dates are computed for this project's tasks and "
+             "shown on tasks, milestones, the project itself and the Gantt view. Turn off "
+             "for projects where the queue-based forecast doesn't make sense; done/planned "
+             "hours tracking keeps working either way.")
+
     weekly_hours_capacity = fields.Float(
         string='Weekly Hours Capacity', default=40.0,
         help="Average hours available per week to work on this project's tasks. "
