@@ -1,0 +1,19 @@
+.o_hours_stepper_btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.o_hours_stepper_input {
+    width: 90px;
+    font-size: 1.5rem;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}

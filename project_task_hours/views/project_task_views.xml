@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_hours" model="ir.ui.view">
+        <field name="name">project.task.form.hours</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <field name="allocated_hours" position="attributes">
+                <attribute name="invisible">0</attribute>
+                <attribute name="string">Planned Hours</attribute>
+                <attribute name="widget">float_time</attribute>
+            </field>
+            <field name="allocated_hours" position="after">
+                <label for="done_hours" string="Done Hours"/>
+                <div>
+                    <field name="done_hours" nolabel="1" invisible="not allocated_hours" widget="progressbar"
+                        options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
+                    <field name="done_hours" nolabel="1" invisible="allocated_hours" widget="float_time" readonly="1"/>
+                    <button name="%(project_task_hours.project_task_hours_wizard_action)d" type="action"
+                        string="Add Done Hours" icon="fa-plus-circle" class="btn btn-sm btn-link p-0 d-block mt-1"
+                        context="{'default_task_id': id}"/>
+                </div>
+                <field name="total_planned_hours" invisible="1"/>
+                <field name="total_done_hours" string="Incl. Sub-tasks" widget="progressbar"
+                    invisible="not child_ids or not total_planned_hours"
+                    options="{'max_value': 'total_planned_hours', 'overflow_class': 'bg-danger'}"/>
+                <field name="total_done_hours" string="Incl. Sub-tasks" widget="float_time" readonly="1"
+                    invisible="not child_ids or total_planned_hours"/>
+            </field>
+            <div id="date_deadline_and_recurring_task" position="after">
+                <label for="predicted_start_date" string="Predicted Dates" invisible="not project_id"/>
+                <div class="o_row" invisible="not project_id">
+                    <field name="predicted_start_date" nolabel="1" readonly="1" class="oe_inline"/>
+                    <i class="fa fa-long-arrow-right text-muted mx-2" title="to"/>
+                    <field name="predicted_end_date" nolabel="1" readonly="1" class="oe_inline"
+                        decoration-danger="predicted_end_date and date_deadline and predicted_end_date > date_deadline"/>
+                </div>
+            </div>
+            <page name="description_page" position="after">
+                <page name="done_hours_page" string="Done Hours">
+                    <field name="done_hours_line_ids">
+                        <list editable="bottom">
+                            <field name="date"/>
+                            <field name="hours" widget="float_time" sum="Total"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_task_kanban_hours" model="ir.ui.view">
+        <field name="name">project.task.kanban.hours</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <field name="task_properties" position="before">
+                <field name="allocated_hours" invisible="1"/>
+                <div class="d-flex align-items-center">
+                    <field name="done_hours" invisible="not allocated_hours" widget="progressbar" class="flex-grow-1"
+                        options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
+                    <span t-if="record.predicted_end_date.raw_value" invisible="state in ['1_done', '1_canceled']"
+                        class="ms-auto text-nowrap"
+                        t-att-class="record.date_deadline.raw_value and record.predicted_end_date.raw_value > record.date_deadline.raw_value ? 'text-danger' : ''">
+                        <field name="predicted_end_date"/>
+                    </span>
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <record id="project_task_view_tree_hours" model="ir.ui.view">
+        <field name="name">project.task.list.hours</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_task_view_tree_main_base"/>
+        <field name="arch" type="xml">
+            <field name="date_deadline" position="after">
+                <field name="predicted_end_date" optional="show"
+                    decoration-danger="predicted_end_date and date_deadline and predicted_end_date > date_deadline"/>
+                <field name="allocated_hours" column_invisible="1"/>
+                <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
+                    invisible="not allocated_hours"
+                    options="{'max_value': 'allocated_hours', 'overflow_class': 'bg-danger'}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="project_task_view_timeline_hours" model="ir.ui.view">
+        <field name="name">project.task.timeline.hours</field>
+        <field name="model">project.task</field>
+        <field name="type">timeline</field>
+        <field name="arch" type="xml">
+            <timeline date_start="predicted_start_date" date_stop="predicted_end_date"
+                string="Tasks Forecast" default_group_by="project_id"
+                event_open_popup="true" create="0" edit="0" delete="0">
+                <field name="user_ids"/>
+                <field name="date_deadline"/>
+                <templates>
+                    <t t-name="timeline-item">
+                        <div class="o_project_task_hours_timeline_item">
+                            <t t-foreach="record.user_ids" t-as="user" t-key="user">
+                                <img
+                                    t-attf-src="/web/image/res.users/#{user}/avatar_128/16x16"
+                                    width="16"
+                                    height="16"
+                                    class="rounded-circle me-1"
+                                    alt="User"
+                                />
+                            </t>
+                            <span name="display_name">
+                                <t t-esc="record.display_name"/>
+                            </span>
+                            <i
+                                t-if="record.date_deadline.raw_value and record.predicted_end_date.raw_value and record.predicted_end_date.raw_value > record.date_deadline.raw_value"
+                                class="fa fa-exclamation-triangle text-danger ms-1"
+                                title="Predicted after deadline"
+                            />
+                        </div>
+                    </t>
+                </templates>
+            </timeline>
+        </field>
+    </record>
+
+    <record id="project.action_view_task" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form,calendar,timeline,pivot,graph,activity</field>
+    </record>
+
+    <record id="project.action_view_all_task" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form,calendar,timeline,activity,pivot,graph</field>
+    </record>
+
+    <record id="project.act_project_project_2_project_task_all" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form,calendar,timeline,pivot,graph,activity</field>
+    </record>
+</odoo>

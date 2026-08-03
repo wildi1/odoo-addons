@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="edit_project_hours" model="ir.ui.view">
+        <field name="name">project.project.form.hours</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <field name="date_start" position="after">
+                <field name="predicted_end_date" readonly="1"/>
+                <label for="done_hours" string="Done Hours"/>
+                <div>
+                    <field name="done_hours" nolabel="1" invisible="not planned_hours" widget="progressbar"
+                        options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+                    <field name="done_hours" nolabel="1" invisible="planned_hours" widget="float_time" readonly="1"/>
+                </div>
+            </field>
+            <xpath expr="//group[@name='group_time_managment']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//group[@name='group_time_managment']" position="inside">
+                <setting class="col-lg-12" id="weekly_hours_capacity_setting"
+                    help="Average hours available per week, used to estimate tasks' predicted end dates">
+                    <field name="weekly_hours_capacity"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_project_hours" model="ir.ui.view">
+        <field name="name">project.project.list.hours</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project"/>
+        <field name="arch" type="xml">
+            <field name="date_start" position="after">
+                <field name="predicted_end_date" optional="show"
+                    decoration-danger="predicted_end_date and date and predicted_end_date > date"/>
+                <field name="planned_hours" column_invisible="1"/>
+                <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
+                    invisible="not planned_hours"
+                    options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_project_kanban_hours" model="ir.ui.view">
+        <field name="name">project.project.kanban.hours</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_kanban"/>
+        <field name="arch" type="xml">
+            <field name="allow_milestones" position="after">
+                <field name="planned_hours"/>
+            </field>
+            <div t-if="record.date.raw_value or record.date_start.raw_value" position="after">
+                <div t-if="record.planned_hours.raw_value" class="text-muted d-flex align-items-center gap-2">
+                    <span class="fa fa-clock-o me-2" title="Hours"/>
+                    <field name="done_hours" widget="progressbar" class="flex-grow-1"
+                        options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+                    <span t-if="record.predicted_end_date.raw_value" class="text-nowrap"
+                        t-att-class="record.date.raw_value and record.predicted_end_date.raw_value > record.date.raw_value ? 'text-danger' : ''">
+                        <field name="predicted_end_date"/>
+                    </span>
+                </div>
+            </div>
+        </field>
+    </record>
+</odoo>

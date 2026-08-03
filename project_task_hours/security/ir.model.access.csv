@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_task_hours_line_user,project.task.hours.line.user,model_project_task_hours_line,project.group_project_user,1,1,1,1
+access_project_task_hours_line_manager,project.task.hours.line.manager,model_project_task_hours_line,project.group_project_manager,1,1,1,1
+access_project_task_hours_wizard_user,project.task.hours.wizard.user,model_project_task_hours_wizard,project.group_project_user,1,1,1,1
+access_project_task_hours_wizard_manager,project.task.hours.wizard.manager,model_project_task_hours_wizard,project.group_project_manager,1,1,1,1

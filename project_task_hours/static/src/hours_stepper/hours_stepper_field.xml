@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="project_task_hours.HoursStepperField">
+        <div class="o_hours_stepper d-flex align-items-center justify-content-center gap-3">
+            <button type="button" class="btn btn-outline-secondary rounded-circle o_hours_stepper_btn"
+                t-on-click="decrement" aria-label="Decrease">
+                <i class="fa fa-minus"/>
+            </button>
+            <input type="number" inputmode="decimal" step="0.5" min="0"
+                class="o_hours_stepper_input form-control text-center fw-bold"
+                t-att-value="value" t-on-change="onInputChange"/>
+            <button type="button" class="btn btn-outline-secondary rounded-circle o_hours_stepper_btn"
+                t-on-click="increment" aria-label="Increase">
+                <i class="fa fa-plus"/>
+            </button>
+        </div>
+    </t>
+</templates>

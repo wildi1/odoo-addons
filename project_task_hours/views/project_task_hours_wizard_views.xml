@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_hours_wizard_view_form" model="ir.ui.view">
+        <field name="name">project.task.hours.wizard.form</field>
+        <field name="model">project.task.hours.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="task_id" invisible="1"/>
+                <div class="text-center py-2">
+                    <p class="text-muted mb-3">How many hours do you want to add?</p>
+                    <field name="hours" widget="hours_stepper" nolabel="1"/>
+                </div>
+                <footer>
+                    <button string="Add" type="object" name="action_confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="project_task_hours_wizard_action" model="ir.actions.act_window">
+        <field name="name">Add Done Hours</field>
+        <field name="res_model">project.task.hours.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="project_task_hours_wizard_view_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

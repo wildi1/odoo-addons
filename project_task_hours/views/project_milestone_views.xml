@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_milestone_view_form_hours" model="ir.ui.view">
+        <field name="name">project.milestone.form.hours</field>
+        <field name="model">project.milestone</field>
+        <field name="inherit_id" ref="project.project_milestone_view_form"/>
+        <field name="arch" type="xml">
+            <field name="deadline" position="after">
+                <field name="predicted_end_date" readonly="1"/>
+                <label for="done_hours" string="Done Hours"/>
+                <div>
+                    <field name="done_hours" nolabel="1" invisible="not planned_hours" widget="progressbar"
+                        options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+                    <field name="done_hours" nolabel="1" invisible="planned_hours" widget="float_time" readonly="1"/>
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <record id="project_milestone_view_tree_hours" model="ir.ui.view">
+        <field name="name">project.milestone.list.hours</field>
+        <field name="model">project.milestone</field>
+        <field name="inherit_id" ref="project.project_milestone_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="deadline" position="after">
+                <field name="predicted_end_date" optional="show"
+                    decoration-danger="predicted_end_date and deadline and predicted_end_date > deadline"/>
+                <field name="planned_hours" column_invisible="1"/>
+                <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
+                    invisible="not planned_hours"
+                    options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="project_milestone_view_kanban_hours" model="ir.ui.view">
+        <field name="name">project.milestone.kanban.hours</field>
+        <field name="model">project.milestone</field>
+        <field name="inherit_id" ref="project.project_milestone_view_kanban"/>
+        <field name="arch" type="xml">
+            <field name="is_deadline_exceeded" position="after">
+                <field name="planned_hours"/>
+            </field>
+            <t t-name="card" position="inside">
+                <div t-if="record.planned_hours.raw_value" class="d-flex align-items-center gap-2 mt-1">
+                    <field name="done_hours" widget="progressbar" class="flex-grow-1"
+                        options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+                    <span t-if="record.predicted_end_date.raw_value" class="text-muted text-nowrap"
+                        t-att-class="record.deadline.raw_value and record.predicted_end_date.raw_value > record.deadline.raw_value ? 'text-danger' : ''">
+                        <field name="predicted_end_date"/>
+                    </span>
+                </div>
+            </t>
+        </field>
+    </record>
+
+    <record id="project_milestone_view_timeline_hours" model="ir.ui.view">
+        <field name="name">project.milestone.timeline.hours</field>
+        <field name="model">project.milestone</field>
+        <field name="type">timeline</field>
+        <field name="arch" type="xml">
+            <timeline date_start="predicted_end_date" date_stop="predicted_end_date"
+                string="Milestones Forecast" default_group_by="project_id"
+                event_open_popup="true" create="0" edit="0" delete="0">
+                <templates>
+                    <t t-name="timeline-item">
+                        <div class="o_project_milestone_hours_timeline_item">
+                            <i class="fa fa-flag-checkered me-1"/>
+                            <span name="display_name">
+                                <t t-esc="record.display_name"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </timeline>
+        </field>
+    </record>
+
+    <record id="project.project_milestone_action" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form,timeline</field>
+    </record>
+</odoo>
