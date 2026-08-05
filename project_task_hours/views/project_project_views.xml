@@ -26,6 +26,14 @@
                     help="Average hours available per week, used to estimate tasks' predicted end dates">
                     <field name="weekly_hours_capacity"/>
                 </setting>
+                <setting class="col-lg-12" id="weekly_hours_capacity_real_since_setting" invisible="not hours_forecast_enabled"
+                    help="Only count done-hours logged on or after this date for the real weekly hours capacity below. Leave empty to count from the first logged entry.">
+                    <field name="weekly_hours_capacity_real_since"/>
+                    <div class="text-muted" invisible="not weekly_hours_capacity_real">
+                        <field name="weekly_hours_capacity_real" widget="float_time" readonly="1" class="oe_inline"/>
+                        h per week actually logged (real)
+                    </div>
+                </setting>
             </xpath>
         </field>
     </record>
@@ -42,6 +50,10 @@
                 <field name="done_hours" string="Done Hours" optional="show" widget="progressbar"
                     invisible="not hours_forecast_enabled or not planned_hours"
                     options="{'max_value': 'planned_hours', 'overflow_class': 'bg-danger'}"/>
+                <field name="weekly_hours_capacity" string="Weekly Hours Capacity" optional="hide"
+                    widget="float_time" invisible="not hours_forecast_enabled"/>
+                <field name="weekly_hours_capacity_real" string="Weekly Hours Capacity (Real)" optional="hide"
+                    widget="float_time" invisible="not hours_forecast_enabled"/>
             </field>
         </field>
     </record>
@@ -53,6 +65,8 @@
         <field name="arch" type="xml">
             <field name="allow_milestones" position="after">
                 <field name="planned_hours"/>
+                <field name="weekly_hours_capacity"/>
+                <field name="weekly_hours_capacity_real"/>
                 <field name="hours_forecast_enabled" invisible="1"/>
             </field>
             <div t-if="record.date.raw_value or record.date_start.raw_value" position="after">
@@ -64,6 +78,13 @@
                         t-att-class="record.date.raw_value and record.predicted_end_date.raw_value > record.date.raw_value ? 'text-danger' : ''">
                         <field name="predicted_end_date"/>
                     </span>
+                </div>
+                <div t-if="record.hours_forecast_enabled.raw_value and record.weekly_hours_capacity.raw_value" class="text-muted d-flex align-items-center gap-2 w-100 flex-nowrap">
+                    <span class="fa fa-tachometer me-2" title="Weekly Hours Capacity"/>
+                    <field name="weekly_hours_capacity_real" widget="float_time"/>
+                    <span class="text-nowrap">/</span>
+                    <field name="weekly_hours_capacity" widget="float_time"/>
+                    <span class="text-nowrap">(estimated) h per week</span>
                 </div>
             </div>
         </field>

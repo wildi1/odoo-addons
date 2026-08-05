@@ -9,6 +9,7 @@
                 <div class="text-center py-2">
                     <p class="text-muted mb-3">How many hours do you want to add?</p>
                     <field name="hours" widget="hours_stepper" nolabel="1"/>
+                    <field name="description" placeholder="Description (optional)" class="w-100"/>
                 </div>
                 <footer>
                     <button string="Add" type="object" name="action_confirm" class="btn-primary"/>
