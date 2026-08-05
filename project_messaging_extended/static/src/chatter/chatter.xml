@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-inherit="mail.Chatter" t-inherit-mode="extension">
+    <xpath expr="//button[@t-on-click='onClickSearch']" position="before">
+        <button t-if="state.thread.model === 'project.task'" class="btn btn-link o-mail-Chatter-subtaskMessages"
+                t-att-class="{ 'text-action active': state.thread.includeSubtaskMessages, 'text-muted': !state.thread.includeSubtaskMessages }"
+                aria-label="Show Sub-tasks Messages" t-att-title="subtaskMessagesLabel"
+                t-on-click="toggleSubtaskMessages">
+            <i class="fa fa-sitemap" role="img"/>
+        </button>
+    </xpath>
+</t>
+
+</templates>
