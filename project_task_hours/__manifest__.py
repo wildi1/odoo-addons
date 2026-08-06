@@ -9,6 +9,7 @@
     'depends': ['project', 'web_timeline'],
     'data': [
         'security/ir.model.access.csv',
+        'data/ir_cron.xml',
         'views/project_task_hours_wizard_views.xml',
         'views/project_task_type_views.xml',
         'views/project_task_views.xml',

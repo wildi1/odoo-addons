@@ -177,3 +177,16 @@ class ProjectTask(models.Model):
         tasks._compute_predicted_dates()
         projects._compute_predicted_end_date()
         tasks.mapped('milestone_id')._compute_predicted_end_date()
+
+    @api.model
+    def _cron_recompute_hours_forecast(self):
+        """predicted_start_date_own/predicted_end_date_own are anchored on today's date but,
+        like weekly_hours_capacity_real, only recompute when something else changes (see
+        write() above and weekly_hours_capacity_real's depends) - on a quiet day with no
+        activity at all they'd otherwise keep showing yesterday's (or older) values. Run
+        nightly so every project's forecast reflects the current date every morning."""
+        projects = self.env['project.project'].search([])
+        if not projects:
+            return
+        projects._compute_weekly_hours_capacity_real()
+        self._recompute_hours_forecast(projects)
