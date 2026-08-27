@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_task_recurring_list" model="ir.ui.view">
+        <field name="name">project.task.recurring.list</field>
+        <field name="model">project.task.recurring</field>
+        <field name="arch" type="xml">
+            <list string="Recurring Tasks">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="stage_id"/>
+                <field name="interval_number"/>
+                <field name="interval_type"/>
+                <field name="last_created_date"/>
+                <field name="next_created_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_project_task_recurring_form" model="ir.ui.view">
+        <field name="name">project.task.recurring.form</field>
+        <field name="model">project.task.recurring</field>
+        <field name="arch" type="xml">
+            <form string="Recurring Task">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tasks" type="object" class="oe_stat_button" icon="fa-tasks">
+                            <field name="task_count" widget="statinfo" string="Tasks Created"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Weekly Report"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="stage_id" context="{'default_project_id': project_id}"/>
+                        </group>
+                        <group string="Recurrence">
+                            <label for="interval_number" string="Repeat Every"/>
+                            <div class="o_row">
+                                <field name="interval_number"/>
+                                <field name="interval_type"/>
+                            </div>
+                            <field name="last_created_date"/>
+                            <field name="next_created_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description_page" string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_project_task_recurring" model="ir.actions.act_window">
+        <field name="name">Recurring Tasks</field>
+        <field name="res_model">project.task.recurring</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a recurring task template
+            </p>
+            <p>
+                Every time its next creation date is reached, a scheduled action turns it into a
+                real task with the title, description, project and stage defined here.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_project_task_recurring"
+        name="Recurring Tasks"
+        parent="project.menu_main_pm"
+        action="action_project_task_recurring"
+        sequence="3"/>
+</odoo>
