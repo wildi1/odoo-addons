@@ -1,6 +1,6 @@
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 class ProjectTaskRecurring(models.Model):
@@ -15,6 +15,8 @@ class ProjectTaskRecurring(models.Model):
         domain="[('project_ids', '=', project_id)]",
         help="Stage the created task is placed in. Left empty, the task falls back to the "
              "project's default stage.")
+    tag_ids = fields.Many2many('project.tags', string='Tags')
+    partner_id = fields.Many2one('res.partner', string='Customer')
 
     interval_number = fields.Integer(string='Repeat Every', default=1, required=True)
     interval_type = fields.Selection([
@@ -67,6 +69,8 @@ class ProjectTaskRecurring(models.Model):
             'description': self.description,
             'project_id': self.project_id.id,
             'stage_id': self.stage_id.id,
+            'tag_ids': [Command.set(self.tag_ids.ids)],
+            'partner_id': self.partner_id.id,
             'recurring_task_id': self.id,
         })
         self.last_created_date = self.next_created_date

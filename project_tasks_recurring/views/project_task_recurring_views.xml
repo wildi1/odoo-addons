@@ -8,6 +8,8 @@
                 <field name="name"/>
                 <field name="project_id"/>
                 <field name="stage_id"/>
+                <field name="partner_id"/>
+                <field name="tag_ids" widget="many2many_tags"/>
                 <field name="interval_number"/>
                 <field name="interval_type"/>
                 <field name="last_created_date"/>
@@ -39,6 +41,8 @@
                         <group>
                             <field name="project_id"/>
                             <field name="stage_id" context="{'default_project_id': project_id}"/>
+                            <field name="partner_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                         </group>
                         <group string="Recurrence">
                             <label for="interval_number" string="Repeat Every"/>
