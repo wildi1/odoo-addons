@@ -171,7 +171,12 @@ class ProjectTask(models.Model):
 
     def _recompute_hours_forecast(self, projects):
         """Force the hours-forecast queue to be redone for every task of the given
-        projects, bypassing Odoo's automatic dependency graph (see _QUEUE_ORDER_FIELDS)."""
+        projects, bypassing Odoo's automatic dependency graph (see _QUEUE_ORDER_FIELDS).
+
+        Runs as superuser, like Odoo's own recompute of stored fields: whoever may move a
+        task isn't necessarily allowed to write on the project, its milestones or every
+        other task in the queue."""
+        projects = projects.sudo()
         tasks = projects.task_ids
         tasks._compute_predicted_dates_own()
         tasks._compute_predicted_dates()
